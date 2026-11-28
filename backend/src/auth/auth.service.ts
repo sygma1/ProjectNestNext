@@ -22,9 +22,8 @@ export class AuthService {
       throw new ConflictException('Email is already registered');
     }
 
-    const hashedPassword = await bcrypt.hash(password, 12);
     try {
-      const user = await this.usersService.create(email, hashedPassword);
+      const user = await this.usersService.create(email, password, Role.Viewer);
       return this.toAuthUser(user);
     } catch (error) {
       if (

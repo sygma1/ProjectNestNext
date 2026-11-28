@@ -1,122 +1,80 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# CloudOps Manager API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
-
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
-
-## Description
-
-NestJS REST API for managing CloudOps projects and servers, with JWT authentication, role-based access control, Prisma, and PostgreSQL.
+NestJS REST API for managing users, teams, projects, servers, and applications.
+It uses PostgreSQL, Prisma, JWT authentication, role-based access control, and
+Swagger.
 
 ## Setup
 
-From the `backend` directory, copy the example environment file and replace both placeholder secrets. By default, PostgreSQL is published only on localhost.
+From this directory:
 
 ```powershell
 Copy-Item .env.example .env
+```
+
+Edit `.env` and set unique values for `POSTGRES_PASSWORD`, `JWT_SECRET`,
+`ADMIN_EMAIL`, and `ADMIN_PASSWORD`. Do not commit `.env`.
+
+Install dependencies, start PostgreSQL, apply migrations, and provision the
+first administrator:
+
+```powershell
 npm install
 docker compose up -d db
 npx prisma generate
 npm run prisma:deploy
+npm run prisma:seed
 ```
 
-For a VM that must accept database connections from another machine, set `POSTGRES_BIND_ADDRESS=0.0.0.0` in that VM's `.env` and restrict TCP port `5432` to the client IP in the VM and cloud firewalls. Set `DATABASE_URL` on the machine running Prisma/Nest to the VM's reachable IP. Never expose the database port to all internet clients.
+The seed command creates the configured Admin account. It is idempotent for an
+existing Admin email and refuses to promote an existing non-admin account.
+Public registration creates Viewer accounts only; Admins can create other users
+and assign roles through the API.
 
-The named volume keeps database files when the container is recreated. `docker compose down` stops and removes the container but keeps the data; `docker compose down -v` also deletes the database volume.
+The database port is bound to localhost by default. For a VM, restrict
+`POSTGRES_BIND_ADDRESS=0.0.0.0` to a trusted client address using the VM and
+cloud firewalls; do not expose PostgreSQL to all internet clients. The named
+volume persists database files. `docker compose down -v` deletes that data.
 
 ## Run
 
-```bash
+```powershell
 npm run start:dev
 ```
 
-Swagger documentation is available at `http://localhost:3000/api/docs`.
+Swagger UI is available at `http://localhost:3000/api`.
 
-## Test
+## API
 
-```bash
+All resource endpoints except registration and login require a bearer JWT.
+
+| Resource          | Routes                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Auth              | `POST /auth/register`, `POST /auth/login`                                                                                 |
+| Profile and users | `GET /users/me`, `PATCH /users/me`, Admin-only `GET /users`, `POST /users`, `PATCH /users/:id`, `DELETE /users/:id`       |
+| Teams             | `GET /teams`, `GET /teams/:id`, `POST /teams`, `PATCH /teams/:id`, `DELETE /teams/:id`                                    |
+| Projects          | `GET /projects`, `GET /projects/:id`, `POST /projects`, `PATCH /projects/:id`, `DELETE /projects/:id`                     |
+| Servers           | `GET /servers`, `GET /servers/:id`, `POST /servers`, `PATCH /servers/:id`, `DELETE /servers/:id`                          |
+| Applications      | `GET /applications`, `GET /applications/:id`, `POST /applications`, `PATCH /applications/:id`, `DELETE /applications/:id` |
+
+Collection routes support pagination. User, project, server, team, and
+application lists support search; the lists also support their role,
+environment, status, or relationship filters where appropriate. Viewer,
+DevOps, and Admin roles have distinct
+permissions; destructive user/team/project/server/application operations are
+Admin-only.
+
+## Validation
+
+```powershell
+npm run build
+npm run lint
 npm test -- --runInBand
+npx prisma validate
 ```
 
-## Deployment
+## Current scope
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project:
-
-```bash
-$ npm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/overview) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+This backend currently supports the core resource APIs. Monitoring collection
+and history, alert/incident workflows, dashboard aggregation, and a container
+image for the API are the next implementation part.
