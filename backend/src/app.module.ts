@@ -6,6 +6,10 @@ import { ProjectsModule } from './projects/projects.module';
 import { ServersModule } from './servers/servers.module';
 import { TeamsModule } from './teams/teams.module';
 import { ApplicationsModule } from './applications/applications.module';
+import { AlertsModule } from './alerts/alerts.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { HealthController } from './health.controller';
+import { MonitoringModule } from './monitoring/monitoring.module';
 
 @Module({
   imports: [
@@ -16,6 +20,10 @@ import { ApplicationsModule } from './applications/applications.module';
     ServersModule,
     TeamsModule,
     ApplicationsModule,
+    MonitoringModule,
+    AlertsModule,
+    DashboardModule,
   ],
+  controllers: [HealthController],
 })
 export class AppModule {}

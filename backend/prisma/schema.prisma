@@ -33,6 +33,11 @@ enum AlertSeverity {
   Critical
 }
 
+enum AlertMetric {
+  CPU
+  RAM
+}
+
 model User {
   id          String  @id @default(uuid()) @db.Uuid
   email       String  @unique
@@ -86,25 +91,40 @@ model Application {
 }
 
 model Metric {
-  id       String @id @default(uuid()) @db.Uuid
-  cpuUsage Float
-  ramUsage Float
-  serverId String @db.Uuid
-  server   Server @relation(fields: [serverId], references: [id])
+  id        String   @id @default(uuid()) @db.Uuid
+  cpuUsage  Float
+  ramUsage  Float
+  available Boolean  @default(true)
+  timestamp DateTime @default(now())
+  serverId  String   @db.Uuid
+  server    Server   @relation(fields: [serverId], references: [id])
+
+  @@index([serverId, timestamp])
 }
 
 model Alert {
   id        String        @id @default(uuid()) @db.Uuid
+  metric    AlertMetric   @default(CPU)
   severity  AlertSeverity
   threshold Float
+  enabled   Boolean       @default(true)
   serverId  String        @db.Uuid
   server    Server        @relation(fields: [serverId], references: [id])
   incidents Incident[]
+
+  @@index([serverId, enabled])
 }
 
 model Incident {
-  id      String @id @default(uuid()) @db.Uuid
-  message String
-  alertId String @db.Uuid
-  alert   Alert  @relation(fields: [alertId], references: [id])
+  id          String        @id @default(uuid()) @db.Uuid
+  message     String
+  alertId     String        @db.Uuid
+  alert       Alert         @relation(fields: [alertId], references: [id])
+  severity    AlertSeverity @default(Info)
+  triggeredAt DateTime      @default(now())
+  resolvedAt  DateTime?
+  activeKey   String?       @unique
+
+  @@index([alertId, triggeredAt])
+  @@index([resolvedAt, triggeredAt])
 }
