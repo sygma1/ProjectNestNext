@@ -1,0 +1,3 @@
+'use client';
+import { ResourcePage } from '@/components/resource-page';
+export default function ApplicationsPage() { return <ResourcePage title="Applications" description="Application versions and server associations." endpoint="/applications" nameKey="name" displayStatus fields={[{ key: 'name', label: 'Name', required: true }, { key: 'version', label: 'Version', required: true }, { key: 'environment', label: 'Environment', required: true }, { key: 'status', label: 'Status', type: 'select', required: true, options: ['Active', 'Stopped', 'Deploying', 'Error'].map(v => ({ value: v, label: v })) }, { key: 'serverId', label: 'Server ID', required: true }]} />; }
