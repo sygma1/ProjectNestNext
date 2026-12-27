@@ -49,6 +49,12 @@ PostgreSQL to an internet-facing address. `MONITORING_INTERVAL_MS` defaults to
 The named volume persists database files. `docker compose down -v` deletes
 that data.
 
+The Compose stack also builds the Next.js frontend. It is published on
+`127.0.0.1:3001` by default; override `FRONTEND_BIND_ADDRESS` or
+`FRONTEND_PORT` in `.env`. The frontend uses an internal API URL and proxies
+browser requests through Next.js, so the backend CORS configuration is not
+required to broaden for the frontend origin.
+
 ## Run
 
 ```powershell
