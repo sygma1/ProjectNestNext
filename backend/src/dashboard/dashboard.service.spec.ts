@@ -32,7 +32,7 @@ describe('DashboardService', () => {
           _avg: { cpuUsage: 42, ramUsage: 68 },
           _count: { _all: 10 },
         }),
-        count: jest.fn().mockResolvedValue(9),
+        count: jest.fn().mockResolvedValueOnce(9).mockResolvedValueOnce(10),
         findMany: jest.fn().mockResolvedValue([
           {
             timestamp: new Date('2026-11-29T23:00:00Z'),
@@ -86,6 +86,26 @@ describe('DashboardService', () => {
       averageCpu: 40,
       averageRam: 60,
       availabilityPercent: 100,
+      samples: 1,
+    });
+  });
+
+  it('keeps unavailable CloudWatch values null in chart buckets', async () => {
+    prisma.metric.findMany.mockResolvedValue([
+      {
+        timestamp: new Date(),
+        cpuUsage: null,
+        ramUsage: null,
+        available: null,
+      },
+    ]);
+
+    const result = await service.metricSeries({});
+
+    expect(result.data[0]).toMatchObject({
+      averageCpu: null,
+      averageRam: null,
+      availabilityPercent: null,
       samples: 1,
     });
   });

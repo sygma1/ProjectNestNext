@@ -24,6 +24,7 @@ export class ServersService {
     if (query.search) {
       where.OR = [
         { provider: { contains: query.search, mode: 'insensitive' } },
+        { instanceId: { contains: query.search, mode: 'insensitive' } },
         { region: { contains: query.search, mode: 'insensitive' } },
         { ip: { contains: query.search, mode: 'insensitive' } },
       ];

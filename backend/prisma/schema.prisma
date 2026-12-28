@@ -67,6 +67,7 @@ model Project {
 model Server {
   id           String        @id @default(uuid()) @db.Uuid
   provider     String
+  instanceId   String?       @db.VarChar(19)
   region       String
   cpu          Int
   ram          Int
@@ -78,6 +79,8 @@ model Server {
   applications Application[]
   metrics      Metric[]
   alerts       Alert[]
+
+  @@unique([region, instanceId])
 }
 
 model Application {
@@ -92,14 +95,14 @@ model Application {
 
 model Metric {
   id        String   @id @default(uuid()) @db.Uuid
-  cpuUsage  Float
-  ramUsage  Float
-  available Boolean  @default(true)
+  cpuUsage  Float?
+  ramUsage  Float?
+  available Boolean?
   timestamp DateTime @default(now())
   serverId  String   @db.Uuid
   server    Server   @relation(fields: [serverId], references: [id])
 
-  @@index([serverId, timestamp])
+  @@unique([serverId, timestamp])
 }
 
 model Alert {

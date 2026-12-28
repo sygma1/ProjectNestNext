@@ -79,6 +79,27 @@ describe('AlertsService', () => {
     expect(prisma.incident.create).not.toHaveBeenCalled();
   });
 
+  it('does not evaluate a rule when its metric is missing', async () => {
+    prisma.alert.findMany.mockResolvedValue([
+      {
+        id: 'alert-id',
+        metric: AlertMetric.RAM,
+        threshold: 80,
+        severity: AlertSeverity.Warning,
+      },
+    ]);
+
+    await service.evaluateMetric({
+      id: 'metric-id',
+      serverId: 'server-id',
+      cpuUsage: 40,
+      ramUsage: null,
+      timestamp: new Date(),
+    });
+
+    expect(prisma.incident.create).not.toHaveBeenCalled();
+  });
+
   it('rejects alert thresholds outside the supported percentage range', async () => {
     const dto = Object.assign(new CreateAlertDto(), {
       serverId: 'e7a02999-6beb-41e1-9c2b-6e9a1fbd3a30',
