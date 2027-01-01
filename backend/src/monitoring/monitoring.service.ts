@@ -82,7 +82,9 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
         this.logger.error('Scheduled EC2 metric collection failed', error);
       });
     }, monitoringIntervalMs());
-    this.timer.unref?.();
+    if (process.env.MONITORING_WORKER !== 'true') {
+      this.timer.unref?.();
+    }
   }
 
   onModuleDestroy(): void {
