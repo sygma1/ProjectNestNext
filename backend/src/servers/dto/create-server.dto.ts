@@ -14,6 +14,12 @@ import {
 } from 'class-validator';
 
 export class CreateServerDto {
+  @ApiProperty({ example: 'Production API' })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  name!: string;
+
   @ApiProperty({ example: 'AWS' })
   @IsString()
   @IsIn(['AWS'])

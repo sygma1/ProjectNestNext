@@ -64,6 +64,7 @@ describe('UsersService', () => {
         role: true,
         displayName: true,
         teamId: true,
+        team: { select: { name: true } },
       },
       skip: 0,
       take: 10,

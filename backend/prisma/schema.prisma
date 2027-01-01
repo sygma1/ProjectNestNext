@@ -66,6 +66,7 @@ model Project {
 
 model Server {
   id           String        @id @default(uuid()) @db.Uuid
+  name         String
   provider     String
   instanceId   String?       @db.VarChar(19)
   region       String

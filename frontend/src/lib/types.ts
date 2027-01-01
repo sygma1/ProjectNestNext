@@ -33,6 +33,7 @@ export interface Project {
 
 export interface Server {
     id: string;
+    name: string;
     provider: string;
     instanceId: string | null;
     region: string;

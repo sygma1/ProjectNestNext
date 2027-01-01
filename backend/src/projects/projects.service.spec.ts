@@ -47,6 +47,7 @@ describe('ProjectsService', () => {
       skip: 5,
       take: 5,
       orderBy: { name: 'asc' },
+      include: { team: true },
     });
     expect(prisma.project.count).toHaveBeenCalledWith({
       where: {
