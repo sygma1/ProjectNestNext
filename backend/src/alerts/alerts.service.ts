@@ -116,8 +116,8 @@ export class AlertsService {
   async evaluateMetric(metric: {
     id: string;
     serverId: string;
-    cpuUsage: number;
-    ramUsage: number;
+    cpuUsage: number | null;
+    ramUsage: number | null;
     timestamp: Date;
   }): Promise<void> {
     const rules = await this.prisma.alert.findMany({
@@ -126,7 +126,7 @@ export class AlertsService {
     for (const rule of rules) {
       const value =
         rule.metric === AlertMetric.CPU ? metric.cpuUsage : metric.ramUsage;
-      if (value <= rule.threshold) continue;
+      if (value === null || value <= rule.threshold) continue;
       try {
         await this.prisma.incident.create({
           data: {

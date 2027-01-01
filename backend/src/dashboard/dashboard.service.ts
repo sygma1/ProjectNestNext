@@ -31,6 +31,7 @@ export class DashboardService {
       applications,
       metrics,
       availableMetrics,
+      knownAvailabilityMetrics,
       alerts,
       enabledAlerts,
       incidents,
@@ -48,6 +49,9 @@ export class DashboardService {
       }),
       this.prisma.metric.count({
         where: { ...metricWhere, available: true },
+      }),
+      this.prisma.metric.count({
+        where: { ...metricWhere, available: { not: null } },
       }),
       this.prisma.alert.count({
         where: query.serverId ? { serverId: query.serverId } : {},
@@ -67,8 +71,8 @@ export class DashboardService {
         samples: metrics._count._all,
         averageCpu: metrics._avg.cpuUsage,
         averageRam: metrics._avg.ramUsage,
-        availabilityPercent: metrics._count._all
-          ? (availableMetrics / metrics._count._all) * 100
+        availabilityPercent: knownAvailabilityMetrics
+          ? (availableMetrics / knownAvailabilityMetrics) * 100
           : null,
         from: timestamp.gte,
         to: timestamp.lte,
@@ -98,7 +102,15 @@ export class DashboardService {
     );
     const buckets = new Map<
       number,
-      { cpu: number; ram: number; available: number; count: number }
+      {
+        cpu: number;
+        cpuCount: number;
+        ram: number;
+        ramCount: number;
+        available: number;
+        availabilityCount: number;
+        count: number;
+      }
     >();
     for (const sample of samples) {
       const bucketIndex = Math.min(
@@ -110,13 +122,25 @@ export class DashboardService {
       const start = timestamp.gte.getTime() + bucketIndex * bucketWidth;
       const bucket = buckets.get(start) ?? {
         cpu: 0,
+        cpuCount: 0,
         ram: 0,
+        ramCount: 0,
         available: 0,
+        availabilityCount: 0,
         count: 0,
       };
-      bucket.cpu += sample.cpuUsage;
-      bucket.ram += sample.ramUsage;
-      bucket.available += Number(sample.available);
+      if (sample.cpuUsage !== null) {
+        bucket.cpu += sample.cpuUsage;
+        bucket.cpuCount += 1;
+      }
+      if (sample.ramUsage !== null) {
+        bucket.ram += sample.ramUsage;
+        bucket.ramCount += 1;
+      }
+      if (sample.available !== null) {
+        bucket.available += Number(sample.available);
+        bucket.availabilityCount += 1;
+      }
       bucket.count += 1;
       buckets.set(start, bucket);
     }
@@ -124,9 +148,11 @@ export class DashboardService {
       .sort(([left], [right]) => left - right)
       .map(([start, bucket]) => ({
         timestamp: new Date(start),
-        averageCpu: bucket.cpu / bucket.count,
-        averageRam: bucket.ram / bucket.count,
-        availabilityPercent: (bucket.available / bucket.count) * 100,
+        averageCpu: bucket.cpuCount ? bucket.cpu / bucket.cpuCount : null,
+        averageRam: bucket.ramCount ? bucket.ram / bucket.ramCount : null,
+        availabilityPercent: bucket.availabilityCount
+          ? (bucket.available / bucket.availabilityCount) * 100
+          : null,
         samples: bucket.count,
       }));
     return { data, sampledMetrics: samples.length, sampleLimit: 1000 };

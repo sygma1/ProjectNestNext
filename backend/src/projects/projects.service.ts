@@ -32,6 +32,7 @@ export class ProjectsService {
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { name: 'asc' },
+        include: { team: true },
       }),
       this.prisma.project.count({ where }),
     ]);

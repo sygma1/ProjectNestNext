@@ -4,19 +4,33 @@ import {
   IsEnum,
   IsIP,
   IsInt,
+  IsIn,
   IsString,
   IsUUID,
+  Matches,
   MaxLength,
   Min,
   MinLength,
 } from 'class-validator';
 
 export class CreateServerDto {
+  @ApiProperty({ example: 'Production API' })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  name!: string;
+
   @ApiProperty({ example: 'AWS' })
   @IsString()
+  @IsIn(['AWS'])
   @MinLength(1)
   @MaxLength(50)
   provider!: string;
+
+  @ApiProperty({ example: 'i-0123456789abcdef0' })
+  @IsString()
+  @Matches(/^i-[0-9a-f]{8,17}$/i)
+  instanceId!: string;
 
   @ApiProperty({ example: 'us-east-1' })
   @IsString()

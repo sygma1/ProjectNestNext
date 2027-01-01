@@ -45,8 +45,25 @@ export class TeamsService {
     return team;
   }
 
-  create(dto: CreateTeamDto) {
-    return this.prisma.team.create({ data: dto });
+  async create(dto: CreateTeamDto) {
+    const { userIds = [], ...team } = dto;
+    if (userIds.length) {
+      const users = await this.prisma.user.findMany({
+        where: { id: { in: userIds } },
+        select: { id: true },
+      });
+      const foundIds = new Set(users.map(user => user.id));
+      const missingId = userIds.find(id => !foundIds.has(id));
+      if (missingId) throw new NotFoundException(`User ${missingId} not found`);
+    }
+    return this.prisma.team.create({
+      data: {
+        ...team,
+        users: userIds.length
+          ? { connect: userIds.map(id => ({ id })) }
+          : undefined,
+      },
+    });
   }
 
   async update(id: string, dto: UpdateTeamDto) {

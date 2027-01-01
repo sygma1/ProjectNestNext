@@ -34,6 +34,7 @@ export class ApplicationsService {
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { name: 'asc' },
+        include: { server: true },
       }),
       this.prisma.application.count({ where }),
     ]);

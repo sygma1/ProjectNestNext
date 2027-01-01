@@ -14,7 +14,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 export type PublicUser = Pick<
   User,
   'id' | 'email' | 'role' | 'displayName' | 'teamId'
->;
+> & { team?: { name: string } | null };
 
 const publicUserSelect = {
   id: true,
@@ -22,6 +22,7 @@ const publicUserSelect = {
   role: true,
   displayName: true,
   teamId: true,
+  team: { select: { name: true } },
 } as const;
 
 @Injectable()

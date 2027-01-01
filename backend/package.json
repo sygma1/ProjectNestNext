@@ -18,6 +18,8 @@
     "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "ts-node -r dotenv/config prisma/seed.ts",
     "prisma:studio": "prisma studio",
+    "monitoring:worker": "node dist/monitoring/monitoring-worker.js",
+    "monitoring:worker:dev": "ts-node -r dotenv/config src/monitoring/monitoring-worker.ts",
     "lint": "oxlint --type-aware src/ test/",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
     "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",
@@ -25,6 +27,8 @@
     "test:debug": "node --inspect-brk --experimental-vm-modules -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand"
   },
   "dependencies": {
+    "@aws-sdk/client-cloudwatch": "^3.1198.0",
+    "@aws-sdk/client-ec2": "^3.1198.0",
     "@nestjs/common": "^12.0.1",
     "@nestjs/core": "^12.0.1",
     "@nestjs/jwt": "^12.0.3",

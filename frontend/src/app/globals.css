@@ -299,6 +299,65 @@ a:focus-visible {
   padding: 16px;
 }
 
+.detail-stack {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.detailed-layout {
+  display: grid;
+  gap: 16px;
+}
+
+.detailed-layout > .server-switch {
+  order: 1;
+}
+
+.detailed-layout > .detailed-metrics {
+  order: 2;
+  margin-bottom: 0;
+}
+
+.detailed-layout > .detailed-chart {
+  order: 3;
+}
+
+.detailed-layout > .server-details {
+  order: 4;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.detail-item {
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  padding: 12px;
+}
+
+.detail-item span {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.detail-item strong {
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .button {
   height: 38px;
   display: inline-flex;
@@ -489,6 +548,24 @@ td {
   border-bottom: 1px solid #edf1ee;
 }
 
+.clickable-row {
+  cursor: pointer;
+}
+
+.clickable-row:hover {
+  background: #f7faf8;
+}
+
+th,
+td {
+  padding: 0 12px;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 16px;
+}
+
 tbody tr:last-child td {
   border-bottom: 0;
 }
@@ -529,6 +606,54 @@ tbody tr:hover {
   background: #fff;
   color: var(--ink);
   padding: 0 11px;
+}
+
+.field select,
+.search-input {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #68766f 50%),
+    linear-gradient(135deg, #68766f 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 17px,
+    calc(100% - 11px) 17px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 28px;
+}
+
+.multi-select {
+  display: grid;
+  gap: 6px;
+  max-height: 190px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  padding: 8px;
+}
+
+.multi-select label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  border-radius: 5px;
+  padding: 5px 8px;
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.multi-select label:hover {
+  background: #f2f6f3;
+}
+
+.multi-select input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--green);
 }
 
 .search-input {
@@ -854,6 +979,10 @@ tbody tr:hover {
   .auth-aside h2 {
     font-size: 34px;
   }
+
+  .detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 640px) {
@@ -894,6 +1023,10 @@ tbody tr:hover {
   }
 
   .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-grid {
     grid-template-columns: 1fr;
   }
 

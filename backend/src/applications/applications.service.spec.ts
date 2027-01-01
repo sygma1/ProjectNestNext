@@ -49,6 +49,7 @@ describe('ApplicationsService', () => {
       skip: 0,
       take: 5,
       orderBy: { name: 'asc' },
+      include: { server: true },
     });
     expect(result).toEqual({
       data,

@@ -33,7 +33,9 @@ export interface Project {
 
 export interface Server {
     id: string;
+    name: string;
     provider: string;
+    instanceId: string | null;
     region: string;
     cpu: number;
     ram: number;
@@ -57,9 +59,9 @@ export interface Application {
 
 export interface Metric {
     id: string;
-    cpuUsage: number;
-    ramUsage: number;
-    available: boolean;
+    cpuUsage: number | null;
+    ramUsage: number | null;
+    available: boolean | null;
     timestamp: string;
     serverId: string;
 }
@@ -95,9 +97,9 @@ export interface DashboardSummary {
     };
     metrics: {
         samples: number;
-        averageCpu: number;
-        averageRam: number;
-        availabilityPercent: number;
+        averageCpu: number | null;
+        averageRam: number | null;
+        availabilityPercent: number | null;
         from: string;
         to: string;
     };
@@ -110,8 +112,8 @@ export interface DashboardSummary {
 
 export interface MetricBucket {
     timestamp: string;
-    averageCpu: number;
-    averageRam: number;
-    availabilityPercent: number;
+    averageCpu: number | null;
+    averageRam: number | null;
+    availabilityPercent: number | null;
     samples: number;
 }

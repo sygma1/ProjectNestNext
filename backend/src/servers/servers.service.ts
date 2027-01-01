@@ -23,7 +23,9 @@ export class ServersService {
     if (query.projectId) where.projectId = query.projectId;
     if (query.search) {
       where.OR = [
+        { name: { contains: query.search, mode: 'insensitive' } },
         { provider: { contains: query.search, mode: 'insensitive' } },
+        { instanceId: { contains: query.search, mode: 'insensitive' } },
         { region: { contains: query.search, mode: 'insensitive' } },
         { ip: { contains: query.search, mode: 'insensitive' } },
       ];
@@ -35,6 +37,7 @@ export class ServersService {
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { provider: 'asc' },
+        include: { project: true },
       }),
       this.prisma.server.count({ where }),
     ]);
