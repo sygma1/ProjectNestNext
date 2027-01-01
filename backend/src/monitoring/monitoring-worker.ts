@@ -4,6 +4,7 @@ import { MonitoringModule } from './monitoring.module';
 
 async function bootstrap(): Promise<void> {
   process.env.MONITORING_COLLECTOR_ENABLED = 'true';
+  process.env.MONITORING_WORKER = 'true';
   const app = await NestFactory.createApplicationContext(MonitoringModule);
   app.enableShutdownHooks();
 }
